@@ -328,3 +328,111 @@ document.body.appendChild(flake);
 }
 }
 createSnow();
+ ];
+
+        const svg = document.getElementById("wheelSvg");
+        const numOptions = options.length;
+        const sliceAngle = 360 / numOptions;
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        function buildWheel(highlightedIndex = -1) {
+            svg.innerHTML = "";
+            const cx = 200, cy = 200, r = 200;
+
+            options.forEach((opt, i) => {
+                const startAngle = i * sliceAngle - 90;
+                const endAngle = startAngle + sliceAngle;
+
+                const startRad = (Math.PI / 180) * startAngle;
+                const endRad = (Math.PI / 180) * endAngle;
+
+                const x1 = cx + r * Math.cos(startRad);
+                const y1 = cy + r * Math.sin(startRad);
+                const x2 = cx + r * Math.cos(endRad);
+                const y2 = cy + r * Math.sin(endRad);
+
+                const pathData = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`;
+
+                const path = document.createElementNS("http://w3.org", "path");
+                path.setAttribute("d", pathData);
+                path.setAttribute("fill", i === highlightedIndex ? "#ffffff" : opt.color);
+                path.setAttribute("stroke", "#ffffff");
+                path.setAttribute("stroke-width", "3");
+                svg.appendChild(path);
+
+                const midAngle = startAngle + sliceAngle / 2;
+                const text = document.createElementNS("http://w3.org", "text");
+                text.setAttribute("x", cx + 178);
+                text.setAttribute("y", cy + 5);
+                text.setAttribute("fill", i === highlightedIndex ? "#d92b2b" : opt.textColor);
+                text.setAttribute("font-size", "15");
+                text.setAttribute("font-weight", "800");
+                text.setAttribute("font-family", "Nunito, sans-serif");
+                text.setAttribute("text-anchor", "end");
+                text.setAttribute("transform", `rotate(${midAngle}, ${cx}, ${cy})`);
+                text.textContent = opt.label;
+                svg.appendChild(text);
+            });
+        }
+
+        buildWheel();
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            buildWheel(-1);
+
+            const btn = document.getElementById("spinBtn");
+            const resultBox = document.getElementById("resultBox");
+            const resultTitle = document.getElementById("resultTitle");
+            const resultText = document.getElementById("resultText");
+
+            btn.disabled = true;
+            btn.textContent = "🌀 LA RUOTA GIRA...";
+            resultBox.classList.remove("winner");
+            resultTitle.textContent = "Incavola il Grinch o ti salvi?";
+            resultText.textContent = "Vediamo dove si ferma la freccia...";
+
+            const extraDegrees = Math.floor(Math.random() * 360);
+            const totalSpin = 1800 + extraDegrees;
+            currentRotation += totalSpin;
+
+            svg.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                const normalizedRotation = currentRotation % 360;
+                const winningIndex = Math.floor(((360 - normalizedRotation) % 360) / sliceAngle);
+
+                buildWheel(winningIndex);
+
+                const winner = options[winningIndex];
+                resultTitle.textContent = winner.title;
+                resultText.textContent = winner.desc;
+                resultBox.classList.add("winner");
+
+                btn.disabled = false;
+                btn.textContent = "🔄 GIRA DI NUOVO!";
+                isSpinning = false;
+            }, 4550);
+        }
+
+        document.getElementById("spinBtn").addEventListener("click", spinWheel);
+
+        function createSnow() {
+            const snowSymbols = ['❄', '❅', '❆'];
+            for (let i = 0; i < 20; i++) {
+                let flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = snowSymbols[Math.floor(Math.random() * snowSymbols.length)];
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                flake.style.animationDelay = Math.random() * 5 + 's';
+                flake.style.fontSize = (Math.random() * 12 + 10) + 'px';
+                document.body.appendChild(flake);
+            }
+        }
+        createSnow();
+    </script>
+</body>
+</html>
