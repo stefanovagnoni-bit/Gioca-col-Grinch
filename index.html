@@ -8,7 +8,6 @@
     <style>
         :root {
             --grinch-green: #58b947;
-            --grinch-dark: #1b4332;
             --santa-red: #d92b2b;
             --gold: #ffcc00;
             --snow: #ffffff;
@@ -19,6 +18,7 @@
             margin: 0;
             padding: 0;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -35,7 +35,6 @@
             position: relative;
         }
 
-        /* Effetto Neve */
         .snowflake {
             position: fixed;
             top: -10px;
@@ -49,16 +48,15 @@
             to { transform: translateY(105vh) rotate(360deg); }
         }
 
-        /* Contenitore Principale */
         .card {
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 3px solid var(--grinch-green);
             border-radius: 28px;
-            padding: 24px 18px;
+            padding: 22px 16px;
             width: 100%;
-            max-width: 420px;
+            max-width: 410px;
             text-align: center;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 25px rgba(88, 185, 71, 0.3);
             z-index: 10;
@@ -81,32 +79,31 @@
 
         h1 {
             font-family: 'Fredoka One', cursive;
-            font-size: 1.65rem;
+            font-size: 1.6rem;
             color: var(--grinch-green);
             text-shadow: 2px 3px 0px #0d2b14;
             line-height: 1.15;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .subtitle {
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             color: #d8f3dc;
             line-height: 1.35;
             margin-bottom: 18px;
         }
 
-        /* Contenitore Ruota */
+        /* Contenitore Ruota SVG */
         .wheel-container {
             position: relative;
-            width: 290px;
-            height: 290px;
+            width: 285px;
+            height: 285px;
             margin: 0 auto 20px auto;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        /* Freccia indicatrice in alto */
         .pointer {
             position: absolute;
             top: -14px;
@@ -116,32 +113,32 @@
             height: 0;
             border-left: 16px solid transparent;
             border-right: 16px solid transparent;
-            border-top: 30px solid var(--gold);
-            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.6));
+            border-top: 32px solid var(--gold);
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.7));
             z-index: 20;
         }
 
-        canvas#wheelCanvas {
+        #wheelSvg {
             width: 100%;
             height: 100%;
             border-radius: 50%;
             box-shadow: 0 0 0 6px #ffffff, 0 10px 25px rgba(0,0,0,0.6);
             transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.18, 1);
+            display: block;
         }
 
-        /* Bottone centrale della ruota */
         .center-cap {
             position: absolute;
-            width: 44px;
-            height: 44px;
+            width: 46px;
+            height: 46px;
             background: #ffffff;
             border: 4px solid var(--santa-red);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            font-size: 1.4rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
             z-index: 15;
         }
 
@@ -150,8 +147,8 @@
             background: #ffffff;
             color: #1b4332;
             border-radius: 18px;
-            padding: 16px 14px;
-            margin-bottom: 18px;
+            padding: 15px 14px;
+            margin-bottom: 16px;
             box-shadow: inset 0 -4px 0 #d8f3dc, 0 8px 18px rgba(0,0,0,0.3);
             transition: all 0.3s ease;
             border: 3px solid transparent;
@@ -161,7 +158,7 @@
             border-color: var(--gold);
             background: #fffbeb;
             transform: scale(1.03);
-            box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.6);
         }
 
         .result-title {
@@ -178,7 +175,6 @@
             color: #1b4332;
         }
 
-        /* Pulsante Principale */
         .spin-btn {
             background: linear-gradient(180deg, #ff4d4d 0%, var(--santa-red) 100%);
             color: white;
@@ -215,7 +211,7 @@
 
         <div class="wheel-container">
             <div class="pointer"></div>
-            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+            <svg id="wheelSvg" viewBox="0 0 400 400"></svg>
             <div class="center-cap">😈</div>
         </div>
 
@@ -224,61 +220,56 @@
             <div class="result-text" id="resultText">Premi il tasto rosso e scopri la prova del Grinch.</div>
         </div>
 
-        <button class="spin-btn" id="spinBtn" onclick="spinWheel()">
+        <button class="spin-btn" id="spinBtn" type="button">
             🎡 GIRA LA RUOTA!
         </button>
     </div>
 
     <script>
         const options = [
-            { label: "SELFIE BRUTTO", color: "#58b947", textColor: "#fff", title: "🤳 SELFIE MOSTRUOSO!", desc: "Fai la faccia più brutta e cattiva che riesci insieme al Grinch!" },
-            { label: "SALTO RENNA", color: "#d92b2b", textColor: "#fff", title: "🦌 SALTO DELLA RENNA", desc: "Fai 5 saltelli sul posto gridando «BUON NATALE GRINCH!»" },
-            { label: "COMPLIMENTO", color: "#2c6e22", textColor: "#fff", title: "🎁 REGALO RUBATO!", desc: "Devi fare un complimento sincero al Grinch per riavere i tuoi pacchi!" },
+            { label: "SELFIE BRUTTO", color: "#58b947", textColor: "#ffffff", title: "🤳 SELFIE MOSTRUOSO!", desc: "Fai la faccia più brutta e cattiva che riesci insieme al Grinch!" },
+            { label: "SALTO RENNA", color: "#d92b2b", textColor: "#ffffff", title: "🦌 SALTO DELLA RENNA", desc: "Fai 5 saltelli sul posto gridando «BUON NATALE GRINCH!»" },
+            { label: "COMPLIMENTO", color: "#2c6e22", textColor: "#ffffff", title: "🎁 REGALO RUBATO!", desc: "Devi fare un complimento sincero al Grinch per riavere i tuoi pacchi!" },
             { label: "JINGLE BELLS", color: "#ffcc00", textColor: "#1b4332", title: "🎶 CONCERTO DI NATALE", desc: "Canta a voce alta il ritornello di Jingle Bells davanti a tutti!" },
-            { label: "CUORE D'ORO", color: "#58b947", textColor: "#fff", title: "💚 CUORE D'ORO", desc: "Hai intenerito il Grinch! Regali salvi e foto ricordo speciale." },
-            { label: "STATUA", color: "#d92b2b", textColor: "#fff", title: "❄️ STATUA DI GHIACCIO", desc: "Resta immobile come una statua di neve per 10 secondi senza ridere!" },
-            { label: "FORTUNATO!", color: "#2c6e22", textColor: "#fff", title: "👑 RE DEL NATALE", desc: "Il Grinch oggi è buono: batti il cinque e riprenditi i regali!" },
+            { label: "CUORE D'ORO", color: "#58b947", textColor: "#ffffff", title: "💚 CUORE D'ORO", desc: "Hai intenerito il Grinch! Regali salvi e foto ricordo speciale." },
+            { label: "STATUA", color: "#d92b2b", textColor: "#ffffff", title: "❄️ STATUA DI GHIACCIO", desc: "Resta immobile come una statua di neve per 10 secondi senza ridere!" },
+            { label: "FORTUNATO!", color: "#2c6e22", textColor: "#ffffff", title: "👑 RE DEL NATALE", desc: "Il Grinch oggi è buono: batti il cinque e riprenditi i regali!" },
             { label: "RISATACCIA", color: "#ffcc00", textColor: "#1b4332", title: "🤪 RISATA MALVAGIA", desc: "Imita la risata cattiva del Grinch per almeno 5 secondi!" }
         ];
 
-        const canvas = document.getElementById("wheelCanvas");
-        const ctx = canvas.getContext("2d");
+        const svg = document.getElementById("wheelSvg");
         const numOptions = options.length;
-        const arcSize = (2 * Math.PI) / numOptions;
+        const sliceAngle = 360 / numOptions;
         let currentRotation = 0;
         let isSpinning = false;
-        let highlightedIndex = -1;
 
-        function drawWheel() {
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            const radius = centerX;
+        function buildWheel(highlightedIndex = -1) {
+            svg.innerHTML = "";
+            const cx = 200, cy = 200, r = 200;
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            options.forEach((opt, i) => {
+                const startAngle = i * sliceAngle - 90;
+                const endAngle = startAngle + sliceAngle;
 
-            for (let i = 0; i < numOptions; i++) {
-                // Parte da -90 gradi (in alto)
-                const startAngle = i * arcSize - Math.PI / 2;
-                const endAngle = startAngle + arcSize;
+                const startRad = (Math.PI / 180) * startAngle;
+                const endRad = (Math.PI / 180) * endAngle;
 
-                ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-                ctx.closePath();
+                const x1 = cx + r * Math.cos(startRad);
+                const y1 = cy + r * Math.sin(startRad);
+                const x2 = cx + r * Math.cos(endRad);
+                const y2 = cy + r * Math.sin(endRad);
 
-                // Evidenzia lo spicchio vincitore
-                if (i === highlightedIndex) {
-                    ctx.fillStyle = "#ffffff";
-                } else {
-                    ctx.fillStyle = options[i].color;
-                }
-                ctx.fill();
+                const pathData = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`;
 
-                ctx.lineWidth = 3;
-                ctx.strokeStyle = "#ffffff";
-                ctx.stroke();
+                const path = document.createElementNS("http://w3.org", "path");
+                path.setAttribute("d", pathData);
+                path.setAttribute("fill", i === highlightedIndex ? "#ffffff" : opt.color);
+                path.setAttribute("stroke", "#ffffff");
+                path.setAttribute("stroke-width", "3");
+                svg.appendChild(path);
 
-                // Testo nello spicchio
-                ctx.save();
-                ctx.translate(centerX, centerY);
-                ctx.rotate(startAngle + arcSize / 2);
+                // Testo sullo spicchio
+                const midAngle = startAngle + sliceAngle / 2;
+                const text = document.createElementNS("http://w3.org", "text");
+                text.setAttribute("x", cx + 178);
+                text.setAttribute("y", cy + 5);
