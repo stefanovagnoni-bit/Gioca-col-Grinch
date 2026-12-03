@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Il Patto del Grinch</title>
+    <style>
+        body {
+            background-color: #1b4332;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 90vh;
+        }
+        .card {
+            background-color: #2d6a4f;
+            border: 4px solid #d90429;
+            border-radius: 20px;
+            padding: 25px 20px;
+            max-width: 400px;
+            margin: 0 auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        h1 {
+            color: #9ef01a;
+            font-size: 28px;
+            margin-top: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        p.intro {
+            font-size: 16px;
+            line-height: 1.4;
+            color: #d8f3dc;
+        }
+        #risultato-box {
+            background-color: #081c15;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 2px dashed #9ef01a;
+        }
+        #titolo-sfida {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffccd5;
+            margin-bottom: 8px;
+        }
+        #descrizione-sfida {
+            font-size: 16px;
+            color: #ffffff;
+            line-height: 1.4;
+        }
+        button {
+            background-color: #d90429;
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(217, 4, 41, 0.5);
+            width: 100%;
+            transition: transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #b7e4c7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🎄 Alt! È il Grinch!</h1>
+    <p class="intro">Hai osato inquadrare il mio codice... Ora premi il pulsante e mostra subito al Grinch cosa ti è capitato!</p>
+
+    <div id="risultato-box">
+        <div id="titolo-sfida">Pronto a rovinare il Natale?</div>
+        <div id="descrizione-sfida">Tocca il pulsante rosso qui sotto!</div>
+    </div>
+
+    <button id="btn-gioca" onclick="estraiSfida()">PESCA IL DISPETTO 😈</button>
+
+    <div class="footer">Mostra lo schermo al Grinch in piazza!</div>
+</div>
+
+<script>
+    const sfide = [
+        {
+            titolo: "📸 SELFIE SCHIFATO",
+            desc: "Fai una foto con il Grinch mentre entrambi fate la faccia più disgustata possibile davanti all'albero di Natale!"
+        },
+        {
+            titolo: "🎶 CANTO STONATO",
+            desc: "Cantate 'Jingle Bells' con la voce più brutta e mostruosa che avete per 5 secondi, o il Grinch vi ruberà i regali!"
+        },
+        {
+            titolo: "🎩 FURTO IN DIRETTA",
+            desc: "Il Grinch ha il permesso ufficiale di rubarti il cappello (o la sciarpa) per 10 secondi e metterselo lui!"
+        },
+        {
+            titolo: "🍬 TREGUA DI NATALE",
+            desc: "Hai avuto fortuna! Il Grinch diventa gentile per 10 secondi e ti regala una caramella (forse)."
+        },
+        {
+            titolo: "🐧 CAMMINATA SULLA NEVE",
+            desc: "Tutto il gruppo deve fare 5 passi camminando come pinguini goffi davanti al Grinch!"
+        },
+        {
+            titolo: "🤫 URLO ANTI-NATALE",
+            desc: "Al tre, urlate tutti insieme 'ABBASSO IL NATALE!' (ma poi ridete, altrimenti il Grinch si arrabbia davvero)."
+        },
+        {
+            titolo: "❄️ STATUE DI GHIACCIO",
+            desc: "Restate immobili come statuine del presepe per 10 secondi mentre il Grinch vi gira intorno a controllare!"
+        },
+        {
+            titolo: "🤝 COMPLICE UFFICIALE",
+            desc: "Batti il cinque al Grinch: da questo momento sei ufficialmente un suo aiutante per rovinare le feste!"
+        }
+    ];
+
+    function estraiSfida() {
+        const btn = document.getElementById('btn-gioca');
+        const titolo = document.getElementById('titolo-sfida');
+        const desc = document.getElementById('descrizione-sfida');
+        
+        btn.disabled = true;
+        btn.innerText = "Il Grinch sta pensando...";
+        
+        let giri = 0;
+        const intervallo = setInterval(() => {
+            const temp = sfide[Math.floor(Math.random() * sfide.length)];
+            titolo.innerText = temp.titolo;
+            desc.innerText = "...";
+            giri++;
+            
+            if (giri > 10) {
+                clearInterval(intervallo);
+                const scelta = sfide[Math.floor(Math.random() * sfide.length)];
+                titolo.innerText = scelta.titolo;
+                desc.innerText = scelta.desc;
+                btn.disabled = false;
+                btn.innerText = "GIRA DI NUOVO 🔄";
+            }
+        }, 80);
+    }
+</script>
+
+</body>
+</html>
