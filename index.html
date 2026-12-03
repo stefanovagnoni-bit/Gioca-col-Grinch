@@ -2,166 +2,283 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Il Patto del Grinch</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>La Ruota del Grinch!</title>
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
-        body {
-            background-color: #1b4332;
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            text-align: center;
-            padding: 20px;
+        :root {
+            --grinch-green: #58b947;
+            --grinch-dark: #1b4332;
+            --santa-red: #d92b2b;
+            --gold: #ffcc00;
+            --snow: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
             margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at top, #1b4332 0%, #081c15 100%);
+            color: var(--snow);
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            min-height: 90vh;
-        }
-        .card {
-            background-color: #2d6a4f;
-            border: 4px solid #d90429;
-            border-radius: 20px;
-            padding: 25px 20px;
-            max-width: 400px;
-            margin: 0 auto;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-        }
-        h1 {
-            color: #9ef01a;
-            font-size: 28px;
-            margin-top: 0;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        p.intro {
-            font-size: 16px;
-            line-height: 1.4;
-            color: #d8f3dc;
-        }
-        #risultato-box {
-            background-color: #081c15;
-            border-radius: 12px;
-            padding: 20px;
-            margin: 25px 0;
-            min-height: 110px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
             align-items: center;
-            border: 2px dashed #9ef01a;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
         }
-        #titolo-sfida {
-            font-size: 20px;
-            font-weight: bold;
-            color: #ffccd5;
-            margin-bottom: 8px;
+
+        /* Effetto Neve */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.7);
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
         }
-        #descrizione-sfida {
-            font-size: 16px;
-            color: #ffffff;
-            line-height: 1.4;
+
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(360deg); }
         }
-        button {
-            background-color: #d90429;
-            color: white;
-            border: none;
-            padding: 16px 30px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 5px 15px rgba(217, 4, 41, 0.5);
+
+        /* Contenitore Principale */
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 3px solid var(--grinch-green);
+            border-radius: 28px;
+            padding: 24px 18px;
             width: 100%;
-            transition: transform 0.1s;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 25px rgba(88, 185, 71, 0.3);
+            z-index: 10;
+            position: relative;
         }
-        button:active {
-            transform: scale(0.96);
+
+        .badge {
+            background: var(--santa-red);
+            color: white;
+            font-weight: 800;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(217, 43, 43, 0.4);
         }
-        .footer {
-            margin-top: 20px;
-            font-size: 13px;
-            color: #b7e4c7;
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.65rem;
+            color: var(--grinch-green);
+            text-shadow: 2px 3px 0px #0d2b14;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 0.92rem;
+            color: #d8f3dc;
+            line-height: 1.35;
+            margin-bottom: 18px;
+        }
+
+        /* Contenitore Ruota */
+        .wheel-container {
+            position: relative;
+            width: 290px;
+            height: 290px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Freccia indicatrice in alto */
+        .pointer {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-top: 30px solid var(--gold);
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.6));
+            z-index: 20;
+        }
+
+        canvas#wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 0 6px #ffffff, 0 10px 25px rgba(0,0,0,0.6);
+            transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.18, 1);
+        }
+
+        /* Bottone centrale della ruota */
+        .center-cap {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            background: #ffffff;
+            border: 4px solid var(--santa-red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            z-index: 15;
+        }
+
+        /* Box risultato evidenziato */
+        .result-box {
+            background: #ffffff;
+            color: #1b4332;
+            border-radius: 18px;
+            padding: 16px 14px;
+            margin-bottom: 18px;
+            box-shadow: inset 0 -4px 0 #d8f3dc, 0 8px 18px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .result-box.winner {
+            border-color: var(--gold);
+            background: #fffbeb;
+            transform: scale(1.03);
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+        }
+
+        .result-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.15rem;
+            color: var(--santa-red);
+            margin-bottom: 4px;
+        }
+
+        .result-text {
+            font-size: 0.95rem;
+            font-weight: 800;
+            line-height: 1.3;
+            color: #1b4332;
+        }
+
+        /* Pulsante Principale */
+        .spin-btn {
+            background: linear-gradient(180deg, #ff4d4d 0%, var(--santa-red) 100%);
+            color: white;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+            border: none;
+            border-radius: 50px;
+            padding: 16px 28px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #8a1111, 0 10px 20px rgba(217, 43, 43, 0.5);
+            transition: all 0.1s ease;
+        }
+
+        .spin-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #8a1111;
+        }
+
+        .spin-btn:disabled {
+            background: #6c757d;
+            box-shadow: 0 5px 0 #495057;
+            cursor: not-allowed;
         }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h1>🎄 Alt! È il Grinch!</h1>
-    <p class="intro">Hai osato inquadrare il mio codice... Ora premi il pulsante e mostra subito al Grinch cosa ti è capitato!</p>
+    <div class="card">
+        <div class="badge">🎄 Furto di Natale 🎄</div>
+        <h1>Grazie per aver donato al Grinch i tuoi regali!</h1>
+        <p class="subtitle">Hai osato inquadrare il mio codice...<br>ora scopri cosa dovrai fare per riottenere i tuoi regali.</p>
 
-    <div id="risultato-box">
-        <div id="titolo-sfida">Pronto a rovinare il Natale?</div>
-        <div id="descrizione-sfida">Tocca il pulsante rosso qui sotto!</div>
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+            <div class="center-cap">😈</div>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <div class="result-title" id="resultTitle">Gira la ruota!</div>
+            <div class="result-text" id="resultText">Premi il tasto rosso e scopri la prova del Grinch.</div>
+        </div>
+
+        <button class="spin-btn" id="spinBtn" onclick="spinWheel()">
+            🎡 GIRA LA RUOTA!
+        </button>
     </div>
 
-    <button id="btn-gioca" onclick="estraiSfida()">PESCA IL DISPETTO 😈</button>
+    <script>
+        const options = [
+            { label: "SELFIE BRUTTO", color: "#58b947", textColor: "#fff", title: "🤳 SELFIE MOSTRUOSO!", desc: "Fai la faccia più brutta e cattiva che riesci insieme al Grinch!" },
+            { label: "SALTO RENNA", color: "#d92b2b", textColor: "#fff", title: "🦌 SALTO DELLA RENNA", desc: "Fai 5 saltelli sul posto gridando «BUON NATALE GRINCH!»" },
+            { label: "COMPLIMENTO", color: "#2c6e22", textColor: "#fff", title: "🎁 REGALO RUBATO!", desc: "Devi fare un complimento sincero al Grinch per riavere i tuoi pacchi!" },
+            { label: "JINGLE BELLS", color: "#ffcc00", textColor: "#1b4332", title: "🎶 CONCERTO DI NATALE", desc: "Canta a voce alta il ritornello di Jingle Bells davanti a tutti!" },
+            { label: "CUORE D'ORO", color: "#58b947", textColor: "#fff", title: "💚 CUORE D'ORO", desc: "Hai intenerito il Grinch! Regali salvi e foto ricordo speciale." },
+            { label: "STATUA", color: "#d92b2b", textColor: "#fff", title: "❄️ STATUA DI GHIACCIO", desc: "Resta immobile come una statua di neve per 10 secondi senza ridere!" },
+            { label: "FORTUNATO!", color: "#2c6e22", textColor: "#fff", title: "👑 RE DEL NATALE", desc: "Il Grinch oggi è buono: batti il cinque e riprenditi i regali!" },
+            { label: "RISATACCIA", color: "#ffcc00", textColor: "#1b4332", title: "🤪 RISATA MALVAGIA", desc: "Imita la risata cattiva del Grinch per almeno 5 secondi!" }
+        ];
 
-    <div class="footer">Mostra lo schermo al Grinch in piazza!</div>
-</div>
+        const canvas = document.getElementById("wheelCanvas");
+        const ctx = canvas.getContext("2d");
+        const numOptions = options.length;
+        const arcSize = (2 * Math.PI) / numOptions;
+        let currentRotation = 0;
+        let isSpinning = false;
+        let highlightedIndex = -1;
 
-<script>
-    const sfide = [
-        {
-            titolo: "📸 SELFIE SCHIFATO",
-            desc: "Fai una foto con il Grinch mentre entrambi fate la faccia più disgustata possibile davanti all'albero di Natale!"
-        },
-        {
-            titolo: "🎶 CANTO STONATO",
-            desc: "Cantate 'Jingle Bells' con la voce più brutta e mostruosa che avete per 5 secondi, o il Grinch vi ruberà i regali!"
-        },
-        {
-            titolo: "🎩 FURTO IN DIRETTA",
-            desc: "Il Grinch ha il permesso ufficiale di rubarti il cappello (o la sciarpa) per 10 secondi e metterselo lui!"
-        },
-        {
-            titolo: "🍬 TREGUA DI NATALE",
-            desc: "Hai avuto fortuna! Il Grinch diventa gentile per 10 secondi e ti regala una caramella (forse)."
-        },
-        {
-            titolo: "🐧 CAMMINATA SULLA NEVE",
-            desc: "Tutto il gruppo deve fare 5 passi camminando come pinguini goffi davanti al Grinch!"
-        },
-        {
-            titolo: "🤫 URLO ANTI-NATALE",
-            desc: "Al tre, urlate tutti insieme 'ABBASSO IL NATALE!' (ma poi ridete, altrimenti il Grinch si arrabbia davvero)."
-        },
-        {
-            titolo: "❄️ STATUE DI GHIACCIO",
-            desc: "Restate immobili come statuine del presepe per 10 secondi mentre il Grinch vi gira intorno a controllare!"
-        },
-        {
-            titolo: "🤝 COMPLICE UFFICIALE",
-            desc: "Batti il cinque al Grinch: da questo momento sei ufficialmente un suo aiutante per rovinare le feste!"
-        }
-    ];
+        function drawWheel() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = centerX;
 
-    function estraiSfida() {
-        const btn = document.getElementById('btn-gioca');
-        const titolo = document.getElementById('titolo-sfida');
-        const desc = document.getElementById('descrizione-sfida');
-        
-        btn.disabled = true;
-        btn.innerText = "Il Grinch sta pensando...";
-        
-        let giri = 0;
-        const intervallo = setInterval(() => {
-            const temp = sfide[Math.floor(Math.random() * sfide.length)];
-            titolo.innerText = temp.titolo;
-            desc.innerText = "...";
-            giri++;
-            
-            if (giri > 10) {
-                clearInterval(intervallo);
-                const scelta = sfide[Math.floor(Math.random() * sfide.length)];
-                titolo.innerText = scelta.titolo;
-                desc.innerText = scelta.desc;
-                btn.disabled = false;
-                btn.innerText = "GIRA DI NUOVO 🔄";
-            }
-        }, 80);
-    }
-</script>
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-</body>
-</html>
+            for (let i = 0; i < numOptions; i++) {
+                // Parte da -90 gradi (in alto)
+                const startAngle = i * arcSize - Math.PI / 2;
+                const endAngle = startAngle + arcSize;
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+
+                // Evidenzia lo spicchio vincitore
+                if (i === highlightedIndex) {
+                    ctx.fillStyle = "#ffffff";
+                } else {
+                    ctx.fillStyle = options[i].color;
+                }
+                ctx.fill();
+
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = "#ffffff";
+                ctx.stroke();
+
+                // Testo nello spicchio
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + arcSize / 2);
